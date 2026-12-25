@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Programa de Windows
+Comment=Abrir programas e instaladores de Windows
+Exec=umbral-run-exe %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-installer;application/vnd.microsoft.portable-executable;

@@ -1,0 +1,51 @@
+#!/usr/bin/bash
+# Umbral: abre un .exe / .msi con Wine, usando un prefijo propio por aplicación.
+#
+# - Un instalador nuevo (por ejemplo, en Descargas) crea su prefijo:
+#   ~/.local/share/umbral/prefixes/<nombre>-<hash>
+# - Un .exe que ya vive dentro de un prefijo se abre en ese mismo prefijo,
+#   así el programa instalado y su instalador comparten entorno.
+# - Los accesos directos que crea Wine ya traen su WINEPREFIX.
+#
+# Fase 3 reemplaza esto por el gestor de sandbox y los grupos de confianza.
+
+set -euo pipefail
+
+if [[ $# -lt 1 ]]; then
+    echo "uso: umbral-run-exe ARCHIVO.exe|ARCHIVO.msi [argumentos...]" >&2
+    exit 2
+fi
+
+target="$(realpath -- "$1")"
+shift
+
+base="${XDG_DATA_HOME:-$HOME/.local/share}/umbral/prefixes"
+mkdir -p -- "$base"
+
+if [[ "$target" == "$base"/* ]]; then
+    # Ya está dentro de un prefijo: reutilizarlo
+    rest="${target#"$base"/}"
+    name="${rest%%/*}"
+else
+    stem="$(basename -- "$target")"
+    stem="${stem%.*}"
+    stem="$(printf '%s' "$stem" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-40)"
+    [[ -n "$stem" ]] || stem="app"
+    # Hash del contenido: dos "setup.exe" distintos no comparten prefijo,
+    # y el mismo instalador movido de carpeta reutiliza el suyo.
+    hash="$(head -c 1048576 -- "$target" | sha256sum | cut -c1-8)"
+    name="${stem}-${hash}"
+fi
+
+export WINEPREFIX="$base/$name"
+
+if [[ ! -d "$WINEPREFIX" ]]; then
+    notify-send --app-name=Umbral --icon=wine \
+        "Preparando entorno" "Primera vez que se abre $(basename -- "$target"). Puede tardar unos segundos." \
+        2>/dev/null || true
+fi
+
+case "${target,,}" in
+    *.msi) exec wine msiexec /i "$target" "$@" ;;
+    *)     exec wine start /unix "$target" "$@" ;;
+esac

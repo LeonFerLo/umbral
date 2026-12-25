@@ -1,0 +1,6 @@
+[Default Applications]
+application/x-ms-dos-executable=umbral-run-exe.desktop
+application/x-msdownload=umbral-run-exe.desktop
+application/x-msi=umbral-run-exe.desktop
+application/x-ms-installer=umbral-run-exe.desktop
+application/vnd.microsoft.portable-executable=umbral-run-exe.desktop

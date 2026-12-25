@@ -1,0 +1,7 @@
+# Valores por defecto de Umbral para todos los usuarios
+
+[KDE]
+# Distribución y aspecto propios (panel abajo, menú a la izquierda)
+LookAndFeelPackage=org.umbral.desktop
+# Doble clic para abrir, como en Windows
+SingleClick=false

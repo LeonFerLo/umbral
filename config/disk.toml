@@ -1,0 +1,5 @@
+# Usuario de prueba para la imagen de disco (qcow2) — solo para VMs de desarrollo
+[[customizations.user]]
+name = "prueba"
+password = "prueba"
+groups = ["wheel"]

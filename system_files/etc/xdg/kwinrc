@@ -1,0 +1,17 @@
+# Comportamiento de ventanas tipo Windows
+
+[org.kde.kdecoration2]
+# Minimizar, maximizar y cerrar a la derecha
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+
+[Windows]
+FocusPolicy=ClickToFocus
+TitlebarDoubleClickCommand=Maximize
+# Arrastrar al borde de arriba maximiza; a los costados, media pantalla
+ElectricBorderMaximize=true
+ElectricBorderTiling=true
+
+[TabBox]
+# Alt+Tab con miniaturas
+LayoutName=thumbnail_grid

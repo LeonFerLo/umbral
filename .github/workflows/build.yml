@@ -1,0 +1,99 @@
+# Umbral — compila la imagen en cada push y la publica en GHCR.
+# La ISO se genera a pedido: Actions → Build Umbral → Run workflow → marcar "Generar ISO".
+
+name: Build Umbral
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      iso:
+        description: "Generar ISO instalable"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 6 * * 1"   # recompila cada lunes para traer parches de seguridad
+
+env:
+  IMAGE_NAME: umbral
+  FEDORA_VERSION: "44"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espacio en el runner
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+
+      - name: Dueño del repo en minúsculas (GHCR lo exige)
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - name: Compilar imagen
+        id: build
+        uses: redhat-actions/buildah-build@v2
+        with:
+          image: ${{ env.IMAGE_NAME }}
+          tags: latest ${{ github.sha }}
+          containerfiles: ./Containerfile
+          build-args: FEDORA_VERSION=${{ env.FEDORA_VERSION }}
+
+      - name: Publicar en GHCR
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: ${{ steps.build.outputs.image }}
+          tags: ${{ steps.build.outputs.tags }}
+          registry: ghcr.io/${{ env.OWNER }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+  iso:
+    if: github.event_name == 'workflow_dispatch' && inputs.iso
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Liberar espacio en el runner
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+
+      - name: Dueño del repo en minúsculas
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - name: Bajar la imagen recién publicada
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          sudo podman pull "ghcr.io/${OWNER}/${IMAGE_NAME}:latest"
+
+      - name: Generar ISO
+        run: |
+          mkdir -p output
+          sudo podman run --rm --privileged \
+            --security-opt label=type:unconfined_t \
+            -v "$PWD/output:/output" \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            --type anaconda-iso --rootfs btrfs \
+            --local "ghcr.io/${OWNER}/${IMAGE_NAME}:latest"
+          sudo chown -R "$(id -u):$(id -g)" output
+          ls -lh output/bootiso
+
+      - name: Subir ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: umbral-iso
+          path: output/bootiso/install.iso
+          compression-level: 0
+          retention-days: 7

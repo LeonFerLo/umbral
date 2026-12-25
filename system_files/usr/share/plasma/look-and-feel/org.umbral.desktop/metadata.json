@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.umbral.desktop",
+        "Name": "Umbral",
+        "Description": "Escritorio de Umbral: barra abajo, menú inicio a la izquierda, bandeja y reloj a la derecha",
+        "Authors": [
+            { "Name": "Adrián Javier Fernández" }
+        ],
+        "License": "GPL-2.0-or-later",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-MainScript": "defaults"
+}

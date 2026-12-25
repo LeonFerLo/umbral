@@ -1,0 +1,6 @@
+# Atajos tipo Windows que Plasma no trae por defecto
+# (Win+E, Win+D, Win+L y Alt+Tab ya vienen así en Plasma 6)
+
+[services][org.kde.plasma-systemmonitor.desktop]
+# Administrador de tareas
+_launch=Ctrl+Shift+Esc
