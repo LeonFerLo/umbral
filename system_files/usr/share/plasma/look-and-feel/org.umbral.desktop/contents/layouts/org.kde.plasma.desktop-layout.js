@@ -3,7 +3,7 @@
 
 var panel = new Panel;
 panel.location = "bottom";
-panel.height = Math.round(gridUnit * 2.4);
+panel.height = 40;   // misma altura que la barra de Windows 10
 try { panel.floating = false; } catch (e) { /* versiones sin esta propiedad */ }
 
 // Menú inicio

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Umbral: primer inicio
+Exec=/usr/libexec/umbral-first-login
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

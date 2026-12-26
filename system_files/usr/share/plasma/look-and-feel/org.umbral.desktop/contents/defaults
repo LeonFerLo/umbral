@@ -8,7 +8,7 @@ ColorScheme=BreezeLight
 Theme=breeze
 
 [plasmarc][Theme]
-name=default
+name=breeze-dark
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors

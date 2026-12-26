@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# Umbral: aplica el escritorio de Umbral en el primer inicio de sesión de cada usuario.
+# Hace falta porque la configuración inicial de Plasma guarda un tema en
+# ~/.config/kdedefaults, que tiene prioridad sobre los valores del sistema.
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/umbral/primer-inicio-hecho"
+[[ -f "$marker" ]] && exit 0
+sleep 3
+plasma-apply-lookandfeel -a org.umbral.desktop --resetLayout || exit 0
+mkdir -p "$(dirname "$marker")" && touch "$marker"

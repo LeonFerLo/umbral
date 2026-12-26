@@ -4,3 +4,7 @@
 [services][org.kde.plasma-systemmonitor.desktop]
 # Administrador de tareas
 _launch=Ctrl+Shift+Esc
+
+[kwin]
+# Vista de tareas: Win+Tab, como en Windows
+Overview=Meta+Tab\tMeta+W,Meta+W,Alternar la vista general
