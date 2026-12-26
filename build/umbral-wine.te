@@ -1,0 +1,16 @@
+module umbral-wine 1.0;
+
+# Wine carga sus DLL de 32 bits (syswow64) desde /usr y necesita reubicar su
+# código al cargarlas (permiso execmod). En sistemas atómicos con composefs,
+# SELinux revisa ese permiso con la identidad de quien montó la capa al
+# arrancar (kernel_t). Esta regla permite solo eso.
+
+require {
+    type kernel_t;
+    type lib_t;
+    type textrel_shlib_t;
+    class file execmod;
+}
+
+allow kernel_t lib_t:file execmod;
+allow kernel_t textrel_shlib_t:file execmod;
